@@ -132,7 +132,7 @@ export default function Onboarding() {
               <Link to="/impressum" className="hover:text-primary">{t("common.impressum")}</Link>
               <Link to="/datenschutz" className="hover:text-primary">{t("common.privacy")}</Link>
               <Link to="/agb" className="hover:text-primary">{t("common.agb")}</Link>
-              <Link to="/landing" className="hover:text-primary">{t("common.home")}</Link>
+              <Link to="/" className="hover:text-primary">{t("common.home")}</Link>
             </nav>
           </div>
           <div className="container max-w-5xl pb-4 px-4 text-xs text-muted-foreground">

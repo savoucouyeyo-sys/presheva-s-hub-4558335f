@@ -12,10 +12,10 @@ export interface RateRow {
 
 // Default-Konditionen — Live-Werte werden via useRates() aus app_settings geladen.
 export const DEFAULT_RATE_TABLE: RateRow[] = [
-  { minAmount: 30000, tagesgeld: 3.30, festgeld6: 3.48, festgeld12: 3.73, festgeld24: 3.88 },
-  { minAmount: 50000, tagesgeld: 3.50, festgeld6: 3.68, festgeld12: 3.93, festgeld24: 4.08 },
-  { minAmount: 75000, tagesgeld: 3.70, festgeld6: 3.78, festgeld12: 4.03, festgeld24: 4.18 },
-  { minAmount: 100000, tagesgeld: 3.90, festgeld6: 3.88, festgeld12: 4.13, festgeld24: 4.28 },
+  { minAmount: 30000, tagesgeld: 3.52, festgeld6: 3.48, festgeld12: 3.73, festgeld24: 3.88 },
+  { minAmount: 50000, tagesgeld: 3.72, festgeld6: 3.68, festgeld12: 3.93, festgeld24: 4.08 },
+  { minAmount: 75000, tagesgeld: 3.92, festgeld6: 3.78, festgeld12: 4.03, festgeld24: 4.18 },
+  { minAmount: 100000, tagesgeld: 4.12, festgeld6: 3.88, festgeld12: 4.13, festgeld24: 4.28 },
 ];
 
 export const DEFAULT_MIN_AMOUNT = 30000;

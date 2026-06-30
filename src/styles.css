@@ -157,4 +157,7 @@
   button, a[role="button"] {
     touch-action: manipulation;
   }
+  .container {
+    margin-inline: auto;
+  }
 }

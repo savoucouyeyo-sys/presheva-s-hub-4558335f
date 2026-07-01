@@ -14,10 +14,10 @@ export interface RateRow {
 
 // Basis-Tabelle (Frankreich). Andere Länder = FR + rateDelta pro Land.
 export const DEFAULT_RATE_TABLE: RateRow[] = [
-  { minAmount: 30000, tagesgeld: 3.85, festgeld6: 3.81, festgeld12: 4.06, festgeld24: 4.21 },
-  { minAmount: 50000, tagesgeld: 4.05, festgeld6: 4.01, festgeld12: 4.26, festgeld24: 4.41 },
-  { minAmount: 75000, tagesgeld: 4.25, festgeld6: 4.11, festgeld12: 4.36, festgeld24: 4.51 },
-  { minAmount: 100000, tagesgeld: 4.45, festgeld6: 4.21, festgeld12: 4.46, festgeld24: 4.61 },
+  { minAmount: 30000, tagesgeld: 3.19, festgeld6: 3.15, festgeld12: 3.40, festgeld24: 3.55 },
+  { minAmount: 50000, tagesgeld: 3.39, festgeld6: 3.35, festgeld12: 3.60, festgeld24: 3.75 },
+  { minAmount: 75000, tagesgeld: 3.59, festgeld6: 3.45, festgeld12: 3.70, festgeld24: 3.85 },
+  { minAmount: 100000, tagesgeld: 3.79, festgeld6: 3.55, festgeld12: 3.80, festgeld24: 3.95 },
 ];
 
 export const DEFAULT_MIN_AMOUNT = 30000;

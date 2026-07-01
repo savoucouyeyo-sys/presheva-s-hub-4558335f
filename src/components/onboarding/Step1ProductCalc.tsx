@@ -274,15 +274,15 @@ function ResultCard({
             })}
           </p>
 
-          <div className="rounded-lg bg-muted/40 p-3 sm:p-4 font-mono text-[11px] sm:text-xs leading-relaxed text-foreground overflow-x-auto">
-            <div className="text-muted-foreground mb-1">{t("step1.formula", { defaultValue: "Formel" })}:</div>
-            <div className="font-semibold">
+          <div className="rounded-lg bg-slate-900 p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-relaxed text-slate-100 overflow-x-auto">
+            <div className="text-slate-400 uppercase tracking-widest text-[10px] font-sans font-bold mb-1.5">{t("step1.formula", { defaultValue: "Formel" })}:</div>
+            <div className="font-medium">
               ({t("step1.amount")} × {t("step1.rate")} × {t("step1.formulaMonths", { defaultValue: "Monate" })}) ÷ (100 × 12)
             </div>
-            <div className="text-muted-foreground mt-3 mb-1">{t("step1.yourValues", { defaultValue: "Ihre Werte" })}:</div>
+            <div className="text-slate-400 uppercase tracking-widest text-[10px] font-sans font-bold mt-4 mb-1.5">{t("step1.yourValues", { defaultValue: "Ihre Werte" })}:</div>
             <div className="tabular-nums">
               ({amount.toLocaleString("de-DE")} × {rate.toFixed(2).replace(".", ",")} × {months}) ÷ 1.200{"  "}
-              <span className="text-primary font-semibold">= {money(interest)}</span>
+              <span className="text-[hsl(var(--primary-glow))] font-bold">= {money(interest)}</span>
             </div>
           </div>
 

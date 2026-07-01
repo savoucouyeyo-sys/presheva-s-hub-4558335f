@@ -19,6 +19,7 @@ interface Props { onNext: () => void; }
 
 export function Step1ProductCalc({ onNext }: Props) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { state, update } = useOnboarding();
   const { config: country } = useCountry();
   const { table, minAmount: MIN_AMOUNT, maxAmount: MAX_AMOUNT } = useRates();

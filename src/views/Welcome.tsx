@@ -1,10 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ShieldCheck, ArrowRight, Lock, Sparkles } from "lucide-react";
+import { ShieldCheck, ArrowRight, Lock, Sparkles, Droplets, Lock as LockIcon } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { FLAGS } from "@/components/FlagIcon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { COUNTRIES, COUNTRY_ORDER, type CountryCode } from "@/lib/countries";
-import { bestRateForCountry } from "@/lib/rates";
+import { ratesSummaryForCountry } from "@/lib/rates";
 import { useCountry } from "@/hooks/useCountry";
 import { cn } from "@/lib/utils";
 

@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useOnboarding } from "@/hooks/useOnboarding";
+import { useCountry } from "@/hooks/useCountry";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { fmtEUR, fmtPct } from "@/lib/calc";
+import { fmtMoney, fmtPct } from "@/lib/calc";
 import { Pencil, ArrowRight, ArrowLeft, ShieldCheck, Phone, Mail, MessageCircle, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -99,10 +100,10 @@ export function StepReview({ onBack, onNext, onJump }: Props) {
         onEdit={() => onJump(0)}
       >
         <Row l={t("confirm.product")} v={productLabel} />
-        <Row l={t("confirm.amount")} v={fmtEUR(state.amount)} />
+        <Row l={t("confirm.amount")} v={money(state.amount)} />
         <Row l={t("confirm.rate")} v={fmtPct(state.rate)} />
-        <Row l={t("confirm.interest")} v={fmtEUR(state.interest)} />
-        <Row l={t("confirm.total")} v={fmtEUR(state.total)} bold />
+        <Row l={t("confirm.interest")} v={money(state.interest)} />
+        <Row l={t("confirm.total")} v={money(state.total)} bold />
       </Section>
 
       {/* Kontotyp & Person */}

@@ -18,6 +18,8 @@ import { ConsentGate } from "@/components/onboarding/ConsentGate";
 import { StepReview } from "@/components/onboarding/StepReview";
 import { Step6Confirm } from "@/components/onboarding/Step6Confirm";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { FLAGS } from "@/components/FlagIcon";
+import { useCountry } from "@/hooks/useCountry";
 
 import { OnboardingProgress } from "@/components/onboarding/OnboardingProgress";
 
@@ -30,6 +32,8 @@ export default function Onboarding() {
   const store = useOnboardingStore();
   const [step, setStep] = useState(0);
   const geo = useGeoGate();
+  const { config: country } = useCountry();
+  const CountryFlag = FLAGS[country.code];
 
   useEffect(() => { if (geo.status === "allowed") trackView(); }, [geo.status]);
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  DEFAULT_MAX_AMOUNT,
-  DEFAULT_MIN_AMOUNT,
-  DEFAULT_RATE_TABLE,
+  buildRateTableForCountry,
   type RateRow,
 } from "@/lib/rates";
+import { COUNTRIES, type CountryCode } from "@/lib/countries";
+import { useCountry } from "@/hooks/useCountry";
 
 interface RatesState {
   table: RateRow[];
@@ -14,12 +14,18 @@ interface RatesState {
   loading: boolean;
 }
 
-let cache: RatesState | null = null;
-const listeners = new Set<(s: RatesState) => void>();
+const cache = new Map<CountryCode, RatesState>();
+const listeners = new Map<CountryCode, Set<(s: RatesState) => void>>();
+const pending = new Map<CountryCode, Promise<RatesState>>();
 
-function setCache(next: RatesState) {
-  cache = next;
-  listeners.forEach((l) => l(next));
+function defaultsFor(country: CountryCode): RatesState {
+  const cfg = COUNTRIES[country];
+  return {
+    table: buildRateTableForCountry(country),
+    minAmount: cfg.minAmount,
+    maxAmount: cfg.maxAmount,
+    loading: false,
+  };
 }
 
 function isValidTable(v: unknown): v is RateRow[] {
@@ -35,71 +41,79 @@ function isValidTable(v: unknown): v is RateRow[] {
   );
 }
 
-async function loadFromDb(): Promise<RatesState> {
+async function loadFromDb(country: CountryCode): Promise<RatesState> {
+  const fallback = defaultsFor(country);
   try {
-    const { data, error } = await supabase
-      .from("app_settings")
-      .select("key,value")
-      .in("key", ["rate_table", "min_amount", "max_amount"]);
+    const keys = [`rate_table_${country}`, `min_amount_${country}`, `max_amount_${country}`];
+    const { data, error } = await supabase.from("app_settings").select("key,value").in("key", keys);
     if (error) throw error;
     const map = new Map<string, string>((data ?? []).map((r) => [r.key, r.value]));
 
-    let table: RateRow[] = DEFAULT_RATE_TABLE;
-    const rt = map.get("rate_table");
+    let table = fallback.table;
+    const rt = map.get(`rate_table_${country}`);
     if (rt) {
       try {
         const parsed = JSON.parse(rt);
         if (isValidTable(parsed)) table = parsed;
       } catch { /* fallback */ }
     }
-
-    const minN = Number(map.get("min_amount"));
-    const maxN = Number(map.get("max_amount"));
-
+    const minN = Number(map.get(`min_amount_${country}`));
+    const maxN = Number(map.get(`max_amount_${country}`));
     return {
       table,
-      minAmount: Number.isFinite(minN) && minN > 0 ? minN : DEFAULT_MIN_AMOUNT,
-      maxAmount: Number.isFinite(maxN) && maxN > 0 ? maxN : DEFAULT_MAX_AMOUNT,
+      minAmount: Number.isFinite(minN) && minN > 0 ? minN : fallback.minAmount,
+      maxAmount: Number.isFinite(maxN) && maxN > 0 ? maxN : fallback.maxAmount,
       loading: false,
     };
   } catch {
-    return {
-      table: DEFAULT_RATE_TABLE,
-      minAmount: DEFAULT_MIN_AMOUNT,
-      maxAmount: DEFAULT_MAX_AMOUNT,
-      loading: false,
-    };
+    return fallback;
   }
 }
 
-let pending: Promise<RatesState> | null = null;
+function setCache(country: CountryCode, next: RatesState) {
+  cache.set(country, next);
+  listeners.get(country)?.forEach((l) => l(next));
+}
 
 export function useRates(): RatesState {
+  const { code: country } = useCountry();
   const [state, setState] = useState<RatesState>(
-    cache ?? {
-      table: DEFAULT_RATE_TABLE,
-      minAmount: DEFAULT_MIN_AMOUNT,
-      maxAmount: DEFAULT_MAX_AMOUNT,
-      loading: true,
-    },
+    () => cache.get(country) ?? { ...defaultsFor(country), loading: true },
   );
 
   useEffect(() => {
-    listeners.add(setState);
-    if (!cache) {
-      if (!pending) pending = loadFromDb().then((s) => { setCache(s); pending = null; return s; });
-      void pending;
+    const cached = cache.get(country);
+    if (cached) setState(cached);
+    else setState({ ...defaultsFor(country), loading: true });
+
+    if (!listeners.has(country)) listeners.set(country, new Set());
+    listeners.get(country)!.add(setState);
+
+    if (!cache.has(country)) {
+      if (!pending.has(country)) {
+        pending.set(
+          country,
+          loadFromDb(country).then((s) => {
+            setCache(country, s);
+            pending.delete(country);
+            return s;
+          }),
+        );
+      }
     }
-    return () => { listeners.delete(setState); };
-  }, []);
+
+    return () => {
+      listeners.get(country)?.delete(setState);
+    };
+  }, [country]);
 
   return state;
 }
 
-/** Force a refresh — call after admin saves new values. */
-export async function refreshRates(): Promise<void> {
-  pending = loadFromDb();
-  const s = await pending;
-  pending = null;
-  setCache(s);
+export async function refreshRates(country: CountryCode): Promise<void> {
+  const p = loadFromDb(country);
+  pending.set(country, p);
+  const s = await p;
+  pending.delete(country);
+  setCache(country, s);
 }

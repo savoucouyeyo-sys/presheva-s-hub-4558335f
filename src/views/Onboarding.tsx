@@ -18,6 +18,8 @@ import { ConsentGate } from "@/components/onboarding/ConsentGate";
 import { StepReview } from "@/components/onboarding/StepReview";
 import { Step6Confirm } from "@/components/onboarding/Step6Confirm";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { FLAGS } from "@/components/FlagIcon";
+import { useCountry } from "@/hooks/useCountry";
 
 import { OnboardingProgress } from "@/components/onboarding/OnboardingProgress";
 
@@ -30,6 +32,8 @@ export default function Onboarding() {
   const store = useOnboardingStore();
   const [step, setStep] = useState(0);
   const geo = useGeoGate();
+  const { config: country } = useCountry();
+  const CountryFlag = FLAGS[country.code];
 
   useEffect(() => { if (geo.status === "allowed") trackView(); }, [geo.status]);
 
@@ -92,12 +96,16 @@ export default function Onboarding() {
               <img src={logo} alt="BNP Paribas" className="h-7 sm:h-8 w-auto" />
             </Link>
             <div className="flex items-center gap-2 sm:gap-3">
+              <div className="hidden xs:flex items-center gap-1.5 rounded-full bg-muted/60 border border-border px-2 py-1">
+                {CountryFlag && <CountryFlag className="h-4 w-6" />}
+                <span className="text-xs font-medium">{country.name}</span>
+              </div>
               {step > 0 && store.state.rate > 0 && (
                 <div className="flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-2.5 sm:px-3 py-1 sm:py-1.5 border border-primary/20">
                   <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                   <span className="hidden sm:inline text-xs font-medium opacity-80">{t("step1.rate")}</span>
                   <span className="text-sm sm:text-base font-bold tabular-nums">
-                    {(store.state.rate * 100).toFixed(2).replace(".", ",")} %
+                    {store.state.rate.toFixed(2).replace(".", ",")} %
                   </span>
                 </div>
               )}

@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { useOnboarding } from "@/hooks/useOnboarding";
-import { fmtEUR, fmtPct } from "@/lib/calc";
+import { useCountry } from "@/hooks/useCountry";
+import { fmtMoney, fmtPct } from "@/lib/calc";
 import { StepNav } from "./StepNav";
 import { Shield, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -12,6 +13,8 @@ interface Props { onBack: () => void; onNext: () => void; }
 export function Step2Lock({ onBack, onNext }: Props) {
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
+  const { config: country } = useCountry();
+  const money = (v: number) => fmtMoney(v, country.currency, country.locale);
   const { toast } = useToast();
 
   const handleLock = () => {
@@ -31,11 +34,11 @@ export function Step2Lock({ onBack, onNext }: Props) {
         <CardContent className="p-6 space-y-4">
           <Row label={t("step2.product")} value={state.product === "festgeld" ? t("step1.productFest") : t("step1.productTag")} />
           {state.product === "festgeld" && <Row label={t("step2.term")} value={`${state.term} ${t("step1.months")}`} />}
-          <Row label={t("step2.amount")} value={fmtEUR(state.amount)} />
+          <Row label={t("step2.amount")} value={money(state.amount)} />
           <Row label={t("step2.rate")} value={fmtPct(state.rate)} highlight />
-          <Row label={t("step2.interest")} value={fmtEUR(state.interest)} highlight />
+          <Row label={t("step2.interest")} value={money(state.interest)} highlight />
           <div className="border-t pt-4">
-            <Row label={t("step2.total")} value={fmtEUR(state.total)} bold />
+            <Row label={t("step2.total")} value={money(state.total)} bold />
           </div>
         </CardContent>
       </Card>

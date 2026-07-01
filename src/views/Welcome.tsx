@@ -1,97 +1,103 @@
 import { useNavigate } from "@tanstack/react-router";
-import i18n from "@/i18n";
-import { ShieldCheck, ArrowRight, Lock } from "lucide-react";
+import { ShieldCheck, ArrowRight, Lock, Sparkles } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { FLAGS } from "@/components/FlagIcon";
-
-type Lang = {
-  code: string;
-  name: string;
-  label: string;
-  greeting: string;
-};
-
-const LANGS: Lang[] = [
-  { code: "fr", name: "Français",   label: "French",     greeting: "Bienvenue chez BNP Paribas" },
-  { code: "de", name: "Deutsch",    label: "German",     greeting: "Herzlich willkommen bei BNP Paribas" },
-  { code: "en", name: "English",    label: "English",    greeting: "Welcome to BNP Paribas" },
-  { code: "it", name: "Italiano",   label: "Italian",    greeting: "Benvenuti in BNP Paribas" },
-  { code: "es", name: "Español",    label: "Spanish",    greeting: "Bienvenido a BNP Paribas" },
-  { code: "pt", name: "Português",  label: "Portuguese", greeting: "Bem-vindo ao BNP Paribas" },
-  { code: "nl", name: "Nederlands", label: "Dutch",      greeting: "Welkom bij BNP Paribas" },
-  { code: "pl", name: "Polski",     label: "Polish",     greeting: "Witamy w BNP Paribas" },
-];
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { COUNTRIES, COUNTRY_ORDER, type CountryCode } from "@/lib/countries";
+import { bestRateForCountry } from "@/lib/rates";
+import { useCountry } from "@/hooks/useCountry";
+import { cn } from "@/lib/utils";
 
 export default function Welcome() {
   const navigate = useNavigate();
+  const { set } = useCountry();
 
-  const choose = (code: string) => {
-    void i18n.changeLanguage(code);
-    try {
-      localStorage.setItem("lang", code);
-      localStorage.setItem("welcome_seen", "1");
-    } catch {}
+  const choose = (code: CountryCode) => {
+    set(code);
+    try { localStorage.setItem("welcome_seen", "1"); } catch { /* ignore */ }
     navigate({ to: "/onboarding" });
   };
 
+  const topCountry: CountryCode = "nl";
+
   return (
     <div className="min-h-screen relative overflow-hidden bg-background">
-      {/* Top brand bar */}
       <div className="absolute inset-x-0 top-0 h-1 bg-primary" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/5 to-transparent" />
 
-      {/* Header with logo */}
       <header className="relative border-b border-border/60 bg-card/80 backdrop-blur">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <img src={logo} alt="BNP Paribas" className="h-9 sm:h-10 w-auto" />
-          <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Lock className="h-3.5 w-3.5 text-primary" />
-            <span>Sichere Verbindung</span>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Lock className="h-3.5 w-3.5 text-primary" />
+              <span>Sichere Verbindung</span>
+            </div>
+            <LanguageSwitcher />
           </div>
         </div>
       </header>
 
       <main className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        {/* Heading */}
         <div className="text-center mb-10 sm:mb-12 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-2 duration-700">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4 uppercase tracking-wider">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            BNP Paribas France · Paris
+            BNP Paribas Group · Headquarter Paris
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 text-foreground">
             Herzlich willkommen bei BNP Paribas
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
-            Eröffnen Sie Ihr Konto bei einer der führenden Banken Europas — BNP Paribas S.A. mit Hauptsitz in Paris, Frankreich. Über 190.000 Mitarbeitende in 65 Ländern, reguliert durch die Banque de France und die Europäische Zentralbank.
+            Eröffnen Sie Ihr Konto bei einer der führenden Banken Europas. Wählen Sie das Land, in dem Ihr Konto geführt werden soll — jedes Land bietet eigene Konditionen und lokale Einlagensicherung.
           </p>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Bitte wählen Sie Ihre Sprache · Please select your language · Veuillez choisir votre langue
+          <p className="text-sm sm:text-base text-muted-foreground font-medium">
+            In welchem Land möchten Sie Ihr Konto eröffnen?
           </p>
         </div>
 
-        {/* Language grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {LANGS.map((l, i) => {
-            const Flag = FLAGS[l.code];
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {COUNTRY_ORDER.map((code, i) => {
+            const c = COUNTRIES[code];
+            const Flag = FLAGS[code];
+            const best = bestRateForCountry(code);
+            const isTop = code === topCountry;
             return (
               <button
-                key={l.code}
-                onClick={() => choose(l.code)}
-                style={{ animationDelay: `${i * 40}ms` }}
-                className="group relative bg-card border border-border rounded-xl p-4 sm:p-5 text-left shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:border-primary hover:-translate-y-0.5 transition-all duration-200 animate-in fade-in"
+                key={code}
+                onClick={() => choose(code)}
+                style={{ animationDelay: `${i * 60}ms` }}
+                className={cn(
+                  "group relative bg-card border rounded-2xl p-5 text-left shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5 transition-all duration-200 animate-in fade-in",
+                  isTop ? "border-primary/60" : "border-border hover:border-primary",
+                )}
               >
-                <div className="flex items-center gap-3 mb-3">
-                  {Flag && <Flag className="h-7 w-10" />}
+                {isTop && (
+                  <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase shadow-sm bg-primary text-primary-foreground">
+                    <Sparkles className="h-3 w-3" /> Top-Zins
+                  </span>
+                )}
+
+                <div className="flex items-center gap-3 mb-4">
+                  {Flag && <Flag className="h-10 w-14" />}
                   <div className="min-w-0">
-                    <div className="font-semibold text-base leading-tight truncate">{l.name}</div>
-                    <div className="text-xs text-muted-foreground truncate">{l.label}</div>
+                    <div className="font-semibold text-lg leading-tight truncate">{c.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">BNP Paribas · {c.city}</div>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2rem]">
-                  {l.greeting}
-                </p>
-                <div className="mt-3 flex items-center text-primary text-sm font-medium opacity-70 group-hover:opacity-100 transition-opacity">
-                  <span>Fortfahren</span>
+
+                <div className="rounded-lg bg-primary/5 border border-primary/10 px-3 py-2.5 mb-4">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Bis zu</div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-2xl font-bold text-primary tabular-nums">
+                      {best.toFixed(2).replace(".", ",")}
+                    </span>
+                    <span className="text-sm font-semibold text-primary">% p. a.</span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{c.currency} · {c.fgdrText}</div>
+                </div>
+
+                <div className="flex items-center text-primary text-sm font-medium">
+                  <span>Konto in {c.name} eröffnen</span>
                   <ArrowRight className="h-4 w-4 ml-1 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
@@ -99,18 +105,16 @@ export default function Welcome() {
           })}
         </div>
 
-        {/* Trust note */}
         <div className="mt-12 sm:mt-16 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            <span>Einlagensicherung bis 100.000 €</span>
+            <span>Lokale Einlagensicherung in jedem Land</span>
           </div>
           <span className="hidden sm:inline">·</span>
-          <span>BaFin reguliert</span>
+          <span>BNP Paribas S.A. · reguliert durch die EZB</span>
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="relative border-t border-border/60 bg-card/60 mt-8">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <div>© {new Date().getFullYear()} BNP Paribas S.A. — Alle Rechte vorbehalten</div>

@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useOnboarding } from "@/hooks/useOnboarding";
+import { useCountry } from "@/hooks/useCountry";
 import { StepNav } from "./StepNav";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ interface Props { onBack: () => void; onNext: () => void; }
 export function Step5Reference({ onBack, onNext }: Props) {
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
+  const { config: country } = useCountry();
   const ref = state.referenceAccount;
 
   const [iban, setIban] = useState<string>(ref?.iban ? formatIban(ref.iban) : "");
@@ -94,7 +96,7 @@ export function Step5Reference({ onBack, onNext }: Props) {
               id="iban"
               value={iban}
               onChange={(e) => setIban(formatIban(e.target.value))}
-              placeholder="DE89 3704 0044 0532 0130 00"
+              placeholder={country.ibanExample}
               className={cn("font-mono pr-10 tracking-wider", touched && status === "error" && "border-destructive")}
               autoComplete="off"
               maxLength={42}
@@ -105,6 +107,9 @@ export function Step5Reference({ onBack, onNext }: Props) {
               {status === "error" && touched && <AlertCircle className="h-5 w-5 text-destructive" />}
             </div>
           </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Empfohlen: IBAN aus {country.name} ({country.ibanPrefix}…) · andere EU-IBANs werden ebenfalls akzeptiert.
+          </p>
           {iban && status === "error" && (
             <p className="text-sm text-destructive mt-1">{check.reason}</p>
           )}

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useOnboarding } from "@/hooks/useOnboarding";
-import { fmtEUR, fmtPct } from "@/lib/calc";
+import { useCountry } from "@/hooks/useCountry";
+import { fmtMoney, fmtPct } from "@/lib/calc";
 import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -17,6 +18,8 @@ interface Step6ConfirmProps {
 export function Step6Confirm({ onRestart }: Step6ConfirmProps) {
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
+  const { config: country } = useCountry();
+  const money = (v: number) => fmtMoney(v, country.currency, country.locale);
   const { toast } = useToast();
   const [status, setStatus] = useState<"sending" | "ok" | "error">("sending");
   const [errMsg, setErrMsg] = useState<string | null>(null);
@@ -88,10 +91,10 @@ export function Step6Confirm({ onRestart }: Step6ConfirmProps) {
       <Card className="text-left">
         <CardContent className="p-6 space-y-3">
           <Row l={t("confirm.product")} v={productLabel} />
-          <Row l={t("confirm.amount")} v={fmtEUR(state.amount)} />
+          <Row l={t("confirm.amount")} v={money(state.amount)} />
           <Row l={t("confirm.rate")} v={fmtPct(state.rate)} />
-          <Row l={t("confirm.interest")} v={fmtEUR(state.interest)} />
-          <Row l={t("confirm.total")} v={fmtEUR(state.total)} bold />
+          <Row l={t("confirm.interest")} v={money(state.interest)} />
+          <Row l={t("confirm.total")} v={money(state.total)} bold />
           <Row l={t("confirm.accountType")} v={accLabel} />
           {state.accountType === "business" && state.company?.companyName && (
             <Row l={t("confirm.company")} v={state.company.companyName} />

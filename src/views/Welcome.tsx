@@ -42,16 +42,16 @@ export default function Welcome() {
         <div className="text-center mb-10 sm:mb-12 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-2 duration-700">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4 uppercase tracking-wider">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            BNP Paribas Group · Headquarter Paris
+            BNP PARIBAS GROUP · HAUPTSITZ PARIS
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 text-foreground">
-            Herzlich willkommen bei BNP Paribas
+            Ihr Zugang zu sicherem Banking in Europa
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
-            Eröffnen Sie Ihr Konto bei einer der führenden Banken Europas. Wählen Sie das Land, in dem Ihr Konto geführt werden soll — jedes Land bietet eigene Konditionen und lokale Einlagensicherung.
+            Eröffnen Sie Ihr Konto bei einer der größten Banken Europas — mit attraktiven Zinsen, lokaler Einlagensicherung und persönlichem Service in fünf Ländern.
           </p>
           <p className="text-sm sm:text-base text-muted-foreground font-medium">
-            In welchem Land möchten Sie Ihr Konto eröffnen?
+            Wählen Sie Ihr Wunschland für die Kontoführung:
           </p>
         </div>
 

@@ -22,6 +22,8 @@ interface Props {
 export function StepReview({ onBack, onNext, onJump }: Props) {
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
+  const { config: country } = useCountry();
+  const money = (v: number) => fmtMoney(v, country.currency, country.locale);
 
   const liveness = state.liveness;
   const livenessChannel = liveness?.channel ?? "email";

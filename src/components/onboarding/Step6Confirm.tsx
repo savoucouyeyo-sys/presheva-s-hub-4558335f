@@ -18,6 +18,8 @@ interface Step6ConfirmProps {
 export function Step6Confirm({ onRestart }: Step6ConfirmProps) {
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
+  const { config: country } = useCountry();
+  const money = (v: number) => fmtMoney(v, country.currency, country.locale);
   const { toast } = useToast();
   const [status, setStatus] = useState<"sending" | "ok" | "error">("sending");
   const [errMsg, setErrMsg] = useState<string | null>(null);

@@ -67,12 +67,12 @@ export default function Welcome() {
                 onClick={() => choose(code)}
                 style={{ animationDelay: `${i * 60}ms` }}
                 className={cn(
-                  "group relative bg-card border rounded-2xl p-5 text-left shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5 transition-all duration-200 animate-in fade-in overflow-hidden",
+                  "group relative bg-card border rounded-2xl p-5 pt-6 text-left shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5 transition-all duration-200 animate-in fade-in",
                   isTop ? "border-primary/60 ring-1 ring-primary/20" : "border-border hover:border-primary/60",
                 )}
               >
                 {isTop && (
-                  <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase shadow-sm bg-primary text-primary-foreground">
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase shadow-sm bg-primary text-primary-foreground">
                     <Sparkles className="h-3 w-3" /> Top-Zins
                   </span>
                 )}

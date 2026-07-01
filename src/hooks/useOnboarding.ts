@@ -27,6 +27,11 @@ export interface OnboardingState extends IdentBlock {
   total: number;
   locked: boolean;
 
+  /** Gewähltes BNP-Land (Kontositz). */
+  country?: string;
+  /** Währung des Landes (EUR/GBP/DKK). */
+  currency?: string;
+
   accountType?: AccountType;
 
   personal?: Partial<PersonalData>;

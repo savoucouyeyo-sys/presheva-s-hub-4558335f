@@ -97,13 +97,36 @@ export const FlagPL = ({ className }: Props) =>
     className
   );
 
+export const FlagDK = ({ className }: Props) =>
+  wrap(
+    <>
+      <rect width="60" height="40" fill="#C60C30" />
+      <rect x="17" width="6" height="40" fill="#FFFFFF" />
+      <rect y="17" width="60" height="6" fill="#FFFFFF" />
+    </>,
+    className
+  );
+
+export const FlagLU = ({ className }: Props) =>
+  wrap(
+    <>
+      <rect width="60" height="13.33" fill="#ED2939" />
+      <rect width="60" height="13.34" y="13.33" fill="#FFFFFF" />
+      <rect width="60" height="13.33" y="26.67" fill="#00A1DE" />
+    </>,
+    className
+  );
+
 export const FLAGS: Record<string, React.FC<Props>> = {
   fr: FlagFR,
   de: FlagDE,
   en: FlagGB,
+  gb: FlagGB,
   it: FlagIT,
   es: FlagES,
   pt: FlagPT,
   nl: FlagNL,
   pl: FlagPL,
+  dk: FlagDK,
+  lu: FlagLU,
 };

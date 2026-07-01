@@ -1,4 +1,6 @@
-// Zinsmatrix: Betragsstufen × Produkt/Laufzeit (% p. a.)
+// Zinsmatrix: Betragsstufen × Produkt/Laufzeit (% p. a.), pro Land.
+import { COUNTRIES, type CountryCode } from "./countries";
+
 export type ProductId = "tagesgeld" | "festgeld";
 export type Term = 6 | 12 | 24;
 
@@ -10,7 +12,7 @@ export interface RateRow {
   festgeld24: number;
 }
 
-// Default-Konditionen — Live-Werte werden via useRates() aus app_settings geladen.
+// Basis-Tabelle (Frankreich). Andere Länder = FR + rateDelta pro Land.
 export const DEFAULT_RATE_TABLE: RateRow[] = [
   { minAmount: 30000, tagesgeld: 3.52, festgeld6: 3.48, festgeld12: 3.73, festgeld24: 3.88 },
   { minAmount: 50000, tagesgeld: 3.72, festgeld6: 3.68, festgeld12: 3.93, festgeld24: 4.08 },
@@ -21,10 +23,27 @@ export const DEFAULT_RATE_TABLE: RateRow[] = [
 export const DEFAULT_MIN_AMOUNT = 30000;
 export const DEFAULT_MAX_AMOUNT = 100000;
 
-// Backwards-compat exports (used as fallbacks in non-hook contexts).
+// Backwards-compat
 export const RATE_TABLE = DEFAULT_RATE_TABLE;
 export const MIN_AMOUNT = DEFAULT_MIN_AMOUNT;
 export const MAX_AMOUNT = DEFAULT_MAX_AMOUNT;
+
+/** Skaliert die FR-Tabelle auf die Betragsstufen des Landes + wendet Delta an. */
+export function buildRateTableForCountry(country: CountryCode): RateRow[] {
+  const cfg = COUNTRIES[country];
+  const delta = cfg.rateDelta;
+  return cfg.amountTiers.map((tier, i) => {
+    const base = DEFAULT_RATE_TABLE[i] ?? DEFAULT_RATE_TABLE[DEFAULT_RATE_TABLE.length - 1];
+    const round = (v: number) => Math.round((v + delta) * 100) / 100;
+    return {
+      minAmount: tier,
+      tagesgeld: round(base.tagesgeld),
+      festgeld6: round(base.festgeld6),
+      festgeld12: round(base.festgeld12),
+      festgeld24: round(base.festgeld24),
+    };
+  });
+}
 
 export function getRateFrom(
   table: RateRow[],
@@ -43,17 +62,13 @@ export function getRate(product: ProductId, amount: number, term: Term = 12): nu
   return getRateFrom(DEFAULT_RATE_TABLE, product, amount, term);
 }
 
+/** Bester (höchster) Zinssatz eines Landes für Highlight-Anzeige. */
+export function bestRateForCountry(country: CountryCode): number {
+  const t = buildRateTableForCountry(country);
+  return Math.max(...t.flatMap((r) => [r.tagesgeld, r.festgeld6, r.festgeld12, r.festgeld24]));
+}
+
 export const PRODUCTS = [
-  {
-    id: "festgeld" as const,
-    name: "Festgeldkonto",
-    description: "Feste Laufzeit, garantierter Zinssatz",
-    icon: "🔒",
-  },
-  {
-    id: "tagesgeld" as const,
-    name: "Tagesgeldkonto",
-    description: "Täglich verfügbar, 6 Monate Zinsgarantie",
-    icon: "💧",
-  },
+  { id: "festgeld" as const, name: "Festgeldkonto", description: "Feste Laufzeit, garantierter Zinssatz", icon: "🔒" },
+  { id: "tagesgeld" as const, name: "Tagesgeldkonto", description: "Täglich verfügbar, 6 Monate Zinsgarantie", icon: "💧" },
 ];

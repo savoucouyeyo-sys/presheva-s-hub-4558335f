@@ -156,7 +156,7 @@ export function Step1ProductCalc({ onNext }: Props) {
         money={money}
       />
 
-      <StepNav onNext={onNext} hideBack nextLabel={t("step1.nextLabel")} />
+      <StepNav onNext={onNext} onBack={() => navigate({ to: "/" })} nextLabel={t("step1.nextLabel")} />
     </div>
   );
 }

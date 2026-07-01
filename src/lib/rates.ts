@@ -68,6 +68,15 @@ export function bestRateForCountry(country: CountryCode): number {
   return Math.max(...t.flatMap((r) => [r.tagesgeld, r.festgeld6, r.festgeld12, r.festgeld24]));
 }
 
+/** Beste Tagesgeld- und Festgeld-Zinsen pro Land für Karten-Anzeige. */
+export function ratesSummaryForCountry(country: CountryCode): { tagesgeld: number; festgeld: number } {
+  const t = buildRateTableForCountry(country);
+  return {
+    tagesgeld: Math.max(...t.map((r) => r.tagesgeld)),
+    festgeld: Math.max(...t.flatMap((r) => [r.festgeld6, r.festgeld12, r.festgeld24])),
+  };
+}
+
 export const PRODUCTS = [
   { id: "festgeld" as const, name: "Festgeldkonto", description: "Feste Laufzeit, garantierter Zinssatz", icon: "🔒" },
   { id: "tagesgeld" as const, name: "Tagesgeldkonto", description: "Täglich verfügbar, 6 Monate Zinsgarantie", icon: "💧" },

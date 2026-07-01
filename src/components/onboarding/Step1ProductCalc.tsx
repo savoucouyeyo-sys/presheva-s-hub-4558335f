@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "@tanstack/react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -18,6 +19,7 @@ interface Props { onNext: () => void; }
 
 export function Step1ProductCalc({ onNext }: Props) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { state, update } = useOnboarding();
   const { config: country } = useCountry();
   const { table, minAmount: MIN_AMOUNT, maxAmount: MAX_AMOUNT } = useRates();
@@ -154,7 +156,7 @@ export function Step1ProductCalc({ onNext }: Props) {
         money={money}
       />
 
-      <StepNav onNext={onNext} hideBack nextLabel={t("step1.nextLabel")} />
+      <StepNav onNext={onNext} onBack={() => navigate({ to: "/" })} nextLabel={t("step1.nextLabel")} />
     </div>
   );
 }

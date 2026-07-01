@@ -226,42 +226,42 @@ function ResultCard({
   const animTotal = useCountUp(total);
   const months = product === "tagesgeld" ? 12 : term;
   return (
-    <div className="space-y-3">
-      <Card className="bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground border-0 shadow-[var(--shadow-elevated)]">
-        <CardContent className="p-5 sm:p-6">
-          <div className="grid gap-5 sm:gap-6 sm:grid-cols-3">
-            <div>
-              <div className="text-xs sm:text-sm opacity-80">{t("step1.rate")}</div>
-              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{fmtPct(animRate)}</div>
+    <div className="space-y-4">
+      <Card className="bg-primary text-primary-foreground border-0 shadow-[var(--shadow-elevated)]">
+        <CardContent className="p-6 sm:p-7">
+          <div className="grid gap-6 sm:gap-0 sm:grid-cols-3 sm:divide-x sm:divide-white/15">
+            <div className="sm:pr-6">
+              <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] opacity-80 font-medium">{t("step1.rate")}</div>
+              <div className="text-3xl sm:text-[2rem] font-bold mt-2 tabular-nums leading-none">{fmtPct(animRate)}</div>
             </div>
-            <div>
-              <div className="text-xs sm:text-sm opacity-80">{t("step1.interest")}</div>
-              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{money(animInterest)}</div>
+            <div className="sm:px-6">
+              <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] opacity-80 font-medium">{t("step1.interest")}</div>
+              <div className="text-3xl sm:text-[2rem] font-bold mt-2 tabular-nums leading-none">{money(animInterest)}</div>
             </div>
-            <div>
-              <div className="text-xs sm:text-sm opacity-80">
+            <div className="sm:pl-6">
+              <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] opacity-80 font-medium">
                 {product === "tagesgeld" ? t("step1.totalAfter12") : t("step1.totalMaturity")}
               </div>
-              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{money(animTotal)}</div>
+              <div className="text-3xl sm:text-[2rem] font-bold mt-2 tabular-nums leading-none">{money(animTotal)}</div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="rounded-2xl border border-border bg-gradient-to-br from-card to-muted/20 overflow-hidden shadow-sm">
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-border/60 bg-card">
-          <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Calculator className="h-5 w-5" />
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-muted/40">
+          <div className="h-9 w-9 rounded-md bg-card border border-border text-primary flex items-center justify-center shrink-0">
+            <Calculator className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm sm:text-base font-bold text-foreground">
+            <div className="text-sm font-semibold text-foreground">
               {t("step1.breakdownTitle", { defaultValue: "So wird Ihr Zinsertrag berechnet" })}
             </div>
-            <div className="text-xs text-muted-foreground mt-0.5">
+            <div className="text-[11px] text-muted-foreground mt-0.5">
               {t("step1.breakdownSub", { defaultValue: "Transparente Live-Berechnung Ihrer Erträge" })}
             </div>
           </div>
-          <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
+          <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-wider">
             <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             Live
           </div>

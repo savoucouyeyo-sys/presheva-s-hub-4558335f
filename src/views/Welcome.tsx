@@ -45,10 +45,13 @@ export default function Welcome() {
             BNP PARIBAS GROUP · HAUPTSITZ PARIS
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 text-foreground">
-            Ihr Zugang zu sicherem Banking in Europa
+            Willkommen bei BNP Paribas — Europas Bank für Ihr Vermögen
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
-            Eröffnen Sie Ihr Konto bei einer der größten Banken Europas — mit attraktiven Zinsen, lokaler Einlagensicherung und persönlichem Service in fünf Ländern.
+            Seit über 170 Jahren steht BNP Paribas für verlässliches Banking in Europa. Mit dem Hauptsitz in Paris und einer Präsenz in mehr als 65 Ländern zählen wir zu den größten Banken des Kontinents. Unsere Stärke: eine solide Kapitalausstattung, erstklassige Einlagensicherung und ein Netzwerk, das Sie in ganz Europa begleitet.
+          </p>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3">
+            Bei uns eröffnen Sie Ihr Konto nicht irgendwo — Sie wählen aus fünf starken europäischen Märkten mit lokal reguliertem Schutz und konkurrenzfähigen Zinssätzen. Ob Tagesgeld mit täglicher Verfügbarkeit oder Festgeld für bis zu 24 Monate — Ihr Kapital arbeitet sicher und profitabel.
           </p>
           <p className="text-sm sm:text-base text-muted-foreground font-medium">
             Wählen Sie Ihr Wunschland für die Kontoführung:

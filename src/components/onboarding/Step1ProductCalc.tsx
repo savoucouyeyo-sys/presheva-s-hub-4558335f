@@ -59,7 +59,7 @@ export function Step1ProductCalc({ onNext }: Props) {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {products.map((p) => {
           const selected = state.product === p.id;
           const Icon = p.icon;
@@ -69,29 +69,29 @@ export function Step1ProductCalc({ onNext }: Props) {
               type="button"
               onClick={() => update({ product: p.id })}
               className={cn(
-                "text-left rounded-xl border-2 p-5 transition-all bg-card",
-                selected ? "border-primary shadow-[var(--shadow-card)]" : "border-border hover:border-primary/40"
+                "text-left rounded-lg border p-5 transition-all bg-card relative",
+                selected
+                  ? "border-primary border-2 bg-primary/[0.04] shadow-[var(--shadow-card)]"
+                  : "border-border hover:border-muted-foreground/40"
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "h-11 w-11 rounded-lg flex items-center justify-center shrink-0",
-                    selected ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
-                  )}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="font-semibold">{p.name}</div>
-                    <div className="text-sm text-muted-foreground mt-0.5">{p.description}</div>
-                  </div>
+                <div className={cn(
+                  "h-10 w-10 rounded-md flex items-center justify-center shrink-0",
+                  selected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                )}>
+                  <Icon className="h-5 w-5" />
                 </div>
                 <div className={cn(
-                  "h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-1",
+                  "h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0",
                   selected ? "border-primary bg-primary" : "border-border"
                 )}>
-                  {selected && <Check className="h-3 w-3 text-primary-foreground" />}
+                  {selected && <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />}
                 </div>
+              </div>
+              <div className="mt-4">
+                <div className="font-semibold text-foreground">{p.name}</div>
+                <div className="text-xs text-muted-foreground mt-1 leading-snug">{p.description}</div>
               </div>
             </button>
           );

@@ -6,28 +6,26 @@ import fr from "./locales/fr";
 import en from "./locales/en";
 
 i18n
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources: {
       de: { translation: de },
-      fr: { translation: fr },
-      en: { translation: en },
-      it: { translation: en },
-      es: { translation: en },
-      nl: { translation: en },
-      pt: { translation: en },
-      pl: { translation: en },
+      fr: { translation: de },
+      en: { translation: de },
+      it: { translation: de },
+      es: { translation: de },
+      nl: { translation: de },
+      pt: { translation: de },
+      pl: { translation: de },
     },
     lng: "de",
     fallbackLng: "de",
-    supportedLngs: ["de", "fr", "en", "it", "es", "nl", "pt", "pl"],
+    supportedLngs: ["de"],
     interpolation: { escapeValue: false },
-    detection: {
-      order: ["localStorage"],
-      caches: ["localStorage"],
-      lookupLocalStorage: "lang",
-    },
   });
+
+if (typeof window !== "undefined") {
+  try { window.localStorage.setItem("lang", "de"); } catch {}
+}
 
 export default i18n;

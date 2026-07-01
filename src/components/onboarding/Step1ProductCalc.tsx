@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { Button } from "@/components/ui/button";
 import { useOnboarding } from "@/hooks/useOnboarding";
+import { useCountry } from "@/hooks/useCountry";
 import { getRateFrom, type RateRow, type Term } from "@/lib/rates";
 import { useRates } from "@/hooks/useRates";
-import { calcInterest, fmtEUR, fmtPct } from "@/lib/calc";
+import { calcInterest, fmtMoney, fmtPct } from "@/lib/calc";
 
 import { StepNav } from "./StepNav";
 import { Lock, Droplets, Check, Calculator } from "lucide-react";
@@ -19,7 +19,20 @@ interface Props { onNext: () => void; }
 export function Step1ProductCalc({ onNext }: Props) {
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
+  const { config: country } = useCountry();
   const { table, minAmount: MIN_AMOUNT, maxAmount: MAX_AMOUNT } = useRates();
+  const money = (v: number) => fmtMoney(v, country.currency, country.locale);
+
+  // Clamp amount when country changes (Betragsstufen unterschiedlich pro Land).
+  useEffect(() => {
+    if (state.amount < MIN_AMOUNT || state.amount > MAX_AMOUNT) {
+      update({ amount: Math.min(MAX_AMOUNT, Math.max(MIN_AMOUNT, state.amount || MIN_AMOUNT)) });
+    }
+    if (state.country !== country.code || state.currency !== country.currency) {
+      update({ country: country.code, currency: country.currency });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country.code, MIN_AMOUNT, MAX_AMOUNT]);
 
   const products = [
     { id: "festgeld" as const, name: t("step1.productFest"), description: t("step1.productFestDesc"), icon: Lock },
@@ -39,10 +52,11 @@ export function Step1ProductCalc({ onNext }: Props) {
 
   return (
     <div className="space-y-8">
-
       <div>
         <h2 className="text-2xl font-bold mb-2">{t("step1.title")}</h2>
-        <p className="text-muted-foreground">{t("step1.sub")}</p>
+        <p className="text-muted-foreground">
+          {t("step1.sub")} <span className="font-medium text-foreground">· BNP Paribas {country.name}</span>
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -90,6 +104,7 @@ export function Step1ProductCalc({ onNext }: Props) {
           amount={state.amount}
           onSelect={(m) => update({ term: m })}
           table={table}
+          money={money}
         />
       )}
 
@@ -100,7 +115,7 @@ export function Step1ProductCalc({ onNext }: Props) {
             <Input
               type="text"
               inputMode="numeric"
-              value={state.amount.toLocaleString("de-DE")}
+              value={state.amount.toLocaleString(country.locale)}
               onChange={(e) => {
                 const digits = e.target.value.replace(/[^\d]/g, "");
                 const v = digits === "" ? 0 : Number(digits);
@@ -111,21 +126,21 @@ export function Step1ProductCalc({ onNext }: Props) {
                 const v = digits === "" ? MIN_AMOUNT : Math.max(MIN_AMOUNT, Math.min(MAX_AMOUNT, Number(digits)));
                 update({ amount: v });
               }}
-              className="w-40 sm:w-48 pr-8 text-right font-semibold"
+              className="w-44 sm:w-52 pr-10 text-right font-semibold"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">€</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-semibold">{country.currency}</span>
           </div>
         </div>
         <Slider
           min={MIN_AMOUNT}
           max={MAX_AMOUNT}
-          step={1000}
+          step={country.amountStep}
           value={[state.amount]}
           onValueChange={([v]) => update({ amount: v })}
         />
         <div className="flex justify-between text-xs text-muted-foreground mt-2">
-          <span>{fmtEUR(MIN_AMOUNT)}</span>
-          <span>{fmtEUR(MAX_AMOUNT)}</span>
+          <span>{money(MIN_AMOUNT)}</span>
+          <span>{money(MAX_AMOUNT)}</span>
         </div>
       </div>
 
@@ -136,8 +151,8 @@ export function Step1ProductCalc({ onNext }: Props) {
         product={state.product}
         amount={state.amount}
         term={state.term}
+        money={money}
       />
-
 
       <StepNav onNext={onNext} hideBack nextLabel={t("step1.nextLabel")} />
     </div>
@@ -145,8 +160,8 @@ export function Step1ProductCalc({ onNext }: Props) {
 }
 
 function TermPicker({
-  term, amount, onSelect, table,
-}: { term: Term; amount: number; onSelect: (m: Term) => void; table: RateRow[] }) {
+  term, amount, onSelect, table, money,
+}: { term: Term; amount: number; onSelect: (m: Term) => void; table: RateRow[]; money: (v: number) => string }) {
   const { t } = useTranslation();
   const terms: Term[] = [6, 12, 24];
   const recommended: Term = 12;
@@ -181,20 +196,14 @@ function TermPicker({
                   {t("step1.recommended", { defaultValue: "Empfohlen" })}
                 </span>
               )}
-              <div className={cn(
-                "text-sm font-semibold",
-                selected || isRec ? "text-primary" : "text-foreground"
-              )}>
+              <div className={cn("text-sm font-semibold", selected || isRec ? "text-primary" : "text-foreground")}>
                 {m} {t("step1.months")}
               </div>
-              <div className={cn(
-                "text-xl sm:text-2xl font-bold mt-1 tabular-nums",
-                selected || isRec ? "text-primary" : "text-foreground"
-              )}>
+              <div className={cn("text-xl sm:text-2xl font-bold mt-1 tabular-nums", selected || isRec ? "text-primary" : "text-foreground")}>
                 {r.toFixed(2).replace(".", ",")} %
               </div>
               <div className="text-[11px] sm:text-xs text-muted-foreground mt-1 tabular-nums">
-                +{fmtEUR(interest)}
+                +{money(interest)}
               </div>
             </button>
           );
@@ -205,10 +214,11 @@ function TermPicker({
 }
 
 function ResultCard({
-  rate, interest, total, product, amount, term,
+  rate, interest, total, product, amount, term, money,
 }: {
   rate: number; interest: number; total: number;
   product: "festgeld" | "tagesgeld"; amount: number; term: Term;
+  money: (v: number) => string;
 }) {
   const { t } = useTranslation();
   const animRate = useCountUp(rate);
@@ -226,13 +236,13 @@ function ResultCard({
             </div>
             <div>
               <div className="text-xs sm:text-sm opacity-80">{t("step1.interest")}</div>
-              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{fmtEUR(animInterest)}</div>
+              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{money(animInterest)}</div>
             </div>
             <div>
               <div className="text-xs sm:text-sm opacity-80">
                 {product === "tagesgeld" ? t("step1.totalAfter12") : t("step1.totalMaturity")}
               </div>
-              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{fmtEUR(animTotal)}</div>
+              <div className="text-2xl sm:text-3xl font-bold mt-1 tabular-nums">{money(animTotal)}</div>
             </div>
           </div>
         </CardContent>
@@ -272,12 +282,12 @@ function ResultCard({
             <div className="text-muted-foreground mt-3 mb-1">{t("step1.yourValues", { defaultValue: "Ihre Werte" })}:</div>
             <div className="tabular-nums">
               ({amount.toLocaleString("de-DE")} × {rate.toFixed(2).replace(".", ",")} × {months}) ÷ 1.200{"  "}
-              <span className="text-primary font-semibold">= {fmtEUR(interest)}</span>
+              <span className="text-primary font-semibold">= {money(interest)}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
-            <BdRow label={t("step1.bdAmount", { defaultValue: "Anlagebetrag" })} value={fmtEUR(amount)} />
+            <BdRow label={t("step1.bdAmount", { defaultValue: "Anlagebetrag" })} value={money(amount)} />
             <BdRow label={t("step1.bdRate", { defaultValue: "Zinssatz p. a." })} value={`${rate.toFixed(2).replace(".", ",")} %`} />
             <BdRow
               label={t("step1.bdTerm", { defaultValue: "Laufzeit" })}
@@ -289,30 +299,9 @@ function ResultCard({
             />
             <BdRow
               label={t("step1.bdInterest", { defaultValue: "Zinsertrag (brutto)" })}
-              value={fmtEUR(interest)}
+              value={money(interest)}
               highlight
             />
-          </div>
-
-          <div className="border-t border-border pt-3 space-y-2 text-xs text-muted-foreground leading-relaxed">
-            <p>
-              <span className="font-semibold text-foreground">{t("step1.bdTaxTitle", { defaultValue: "Hinweis zur Besteuerung:" })}</span>{" "}
-              {t("step1.bdTaxText", {
-                defaultValue:
-                  "Da es sich um eine Anlage in Frankreich handelt, erfolgt die Auszahlung der Zinsen brutto = netto: BNP Paribas behält keine Quellensteuer ein. Als in Deutschland steuerpflichtiger Anleger sind Sie selbst verpflichtet, die Zinserträge in Ihrer Einkommensteuererklärung (Anlage KAP) anzugeben. Es gelten die Abgeltungsteuer (25 % zzgl. Solidaritätszuschlag und ggf. Kirchensteuer) sowie der Sparer-Pauschbetrag (1.000 € / 2.000 € bei Zusammenveranlagung).",
-              })}
-            </p>
-            <p>
-              {product === "tagesgeld"
-                ? t("step1.bdTagNote", {
-                    defaultValue:
-                      "Beim Tagesgeld variiert der Zinssatz; angezeigt wird der aktuelle Zinssatz hochgerechnet auf 12 Monate. Tatsächliche Erträge können abweichen.",
-                  })
-                : t("step1.bdFestNote", {
-                    defaultValue:
-                      "Beim Festgeld ist der Zinssatz für die gesamte Laufzeit garantiert. Auszahlung der Zinsen am Laufzeitende.",
-                  })}
-            </p>
           </div>
         </div>
       </div>

@@ -232,19 +232,19 @@ function ResultCard({
       <Card className="bg-primary text-primary-foreground border-0 shadow-[var(--shadow-elevated)]">
         <CardContent className="p-6 sm:p-7">
           <div className="grid gap-6 sm:gap-0 sm:grid-cols-3 sm:divide-x sm:divide-white/15">
-            <div className="sm:pr-6">
+            <div className="min-w-0 sm:pr-4">
               <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] opacity-80 font-medium">{t("step1.rate")}</div>
-              <div className="text-3xl sm:text-[2rem] font-bold mt-2 tabular-nums leading-none">{fmtPct(animRate)}</div>
+              <div className="text-2xl sm:text-3xl font-bold mt-2 tabular-nums leading-none truncate">{fmtPct(animRate)}</div>
             </div>
-            <div className="sm:px-6">
+            <div className="min-w-0 sm:px-4">
               <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] opacity-80 font-medium">{t("step1.interest")}</div>
-              <div className="text-3xl sm:text-[2rem] font-bold mt-2 tabular-nums leading-none">{money(animInterest)}</div>
+              <div className="text-2xl sm:text-3xl font-bold mt-2 tabular-nums leading-none truncate">{money(animInterest)}</div>
             </div>
-            <div className="sm:pl-6">
+            <div className="min-w-0 sm:pl-4">
               <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] opacity-80 font-medium">
                 {product === "tagesgeld" ? t("step1.totalAfter12") : t("step1.totalMaturity")}
               </div>
-              <div className="text-3xl sm:text-[2rem] font-bold mt-2 tabular-nums leading-none">{money(animTotal)}</div>
+              <div className="text-2xl sm:text-3xl font-bold mt-2 tabular-nums leading-none truncate">{money(animTotal)}</div>
             </div>
           </div>
         </CardContent>
